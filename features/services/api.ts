@@ -103,12 +103,16 @@ export function useUpdateSubservice() {
   );
 }
 
-// Uploads to Supabase Storage via the backend; returns the public URL to save as `image`.
+// Where an uploaded catalogue image goes in S3: services/<service>/[<subservice>/].
+export type ImageTarget = { service?: string; serviceId?: string; subservice?: string };
+
+// Uploads to S3 via the backend; returns the public URL to save as `image`.
 export function useUploadImage() {
   return useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async ({ file, target = {} }: { file: File; target?: ImageTarget }) => {
       const body = new FormData();
       body.append("image", file);
+      for (const [k, v] of Object.entries(target)) if (v) body.append(k, v);
       return (await api<{ url: string; key: string }>("/api/uploads/image", { method: "POST", body })).data.url;
     },
   });

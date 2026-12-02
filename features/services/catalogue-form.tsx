@@ -97,7 +97,12 @@ export function CatalogueForm({
   const pickImage = (file: File | null) => {
     if (!file) return form.setValue("image", "", { shouldDirty: true, shouldValidate: true });
     setUploading(file);
-    upload.mutate(file, {
+    const { name, serviceId } = form.getValues();
+    const target =
+      kind === "subservice"
+        ? { serviceId, service: services?.find((s) => s.id === serviceId)?.name, subservice: name }
+        : { service: name };
+    upload.mutate({ file, target }, {
       onSuccess: (url) => form.setValue("image", url, { shouldDirty: true, shouldValidate: true }),
       onError: (err) => toast.error(errorMessage(err, "Image upload failed")),
       onSettled: () => setUploading(null),
